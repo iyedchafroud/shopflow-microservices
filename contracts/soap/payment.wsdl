@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Reference copy. The real WSDL is GENERATED at runtime by Spring-WS: http://localhost:8083/ws/payments.wsdl
+     (scripts/export-wsdl.sh re-exports it into this file). -->
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://shopflow.example.com/payments"
+                  targetNamespace="http://shopflow.example.com/payments">
+  <wsdl:types>
+    <xs:schema><xs:import namespace="http://shopflow.example.com/payments" schemaLocation="payment.xsd"/></xs:schema>
+  </wsdl:types>
+  <wsdl:message name="ProcessPaymentRequest"><wsdl:part name="ProcessPaymentRequest" element="tns:ProcessPaymentRequest"/></wsdl:message>
+  <wsdl:message name="ProcessPaymentResponse"><wsdl:part name="ProcessPaymentResponse" element="tns:ProcessPaymentResponse"/></wsdl:message>
+  <wsdl:message name="GetPaymentStatusRequest"><wsdl:part name="GetPaymentStatusRequest" element="tns:GetPaymentStatusRequest"/></wsdl:message>
+  <wsdl:message name="GetPaymentStatusResponse"><wsdl:part name="GetPaymentStatusResponse" element="tns:GetPaymentStatusResponse"/></wsdl:message>
+  <wsdl:portType name="PaymentsPort">
+    <wsdl:operation name="ProcessPayment">
+      <wsdl:input message="tns:ProcessPaymentRequest"/><wsdl:output message="tns:ProcessPaymentResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetPaymentStatus">
+      <wsdl:input message="tns:GetPaymentStatusRequest"/><wsdl:output message="tns:GetPaymentStatusResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="PaymentsPortSoap11" type="tns:PaymentsPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="ProcessPayment"><soap:operation soapAction=""/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output></wsdl:operation>
+    <wsdl:operation name="GetPaymentStatus"><soap:operation soapAction=""/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="PaymentsPortService">
+    <wsdl:port name="PaymentsPortSoap11" binding="tns:PaymentsPortSoap11"><soap:address location="http://localhost:8083/ws"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

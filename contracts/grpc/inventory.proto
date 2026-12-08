@@ -1,0 +1,32 @@
+// gRPC v1 contract of the inventory service. Evolution rule: only add new fields
+// (field numbers are never reused); never rename or delete an existing field
+// (mark it `reserved`). A breaking change => new `v2` package.
+syntax = "proto3";
+
+package shopflow.inventory.v1;
+
+option java_multiple_files = true;
+option java_package = "com.shopflow.inventory.grpc";
+option java_outer_classname = "InventoryProto";
+
+service InventoryService {
+  // Unary: reserves stock. Statuses: NOT_FOUND, FAILED_PRECONDITION (insufficient stock), INVALID_ARGUMENT.
+  rpc ReserveStock(ReserveStockRequest) returns (ReserveStockResponse);
+  // Unary: releases stock (compensation / cancellation).
+  rpc ReleaseStock(ReleaseStockRequest) returns (ReleaseStockResponse);
+  // Server streaming: the catalog is sent product by product.
+  rpc ListProducts(ListProductsRequest) returns (stream Product);
+}
+
+message Product {
+  int64 id = 1;
+  string name = 2;
+  int64 unit_price_cents = 3;
+  int32 stock = 4;
+  reserved 5;            // former "category" field, removed
+}
+message ReserveStockRequest  { int64 product_id = 1; int32 quantity = 2; }
+message ReserveStockResponse { int64 product_id = 1; string name = 2; int64 unit_price_cents = 3; int32 remaining_stock = 4; }
+message ReleaseStockRequest  { int64 product_id = 1; int32 quantity = 2; }
+message ReleaseStockResponse { int32 remaining_stock = 1; }
+message ListProductsRequest  { bool only_in_stock = 1; }

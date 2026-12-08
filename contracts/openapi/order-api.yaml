@@ -1,0 +1,55 @@
+openapi: 3.0.3
+info: {title: ShopFlow Order API, version: 1.0.0, description: "REST API exposed through the gateway (http://localhost:8080). Live spec: /v3/api-docs"}
+servers: [{url: http://localhost:8080}]
+paths:
+  /api/v1/orders:
+    get:
+      summary: List orders
+      parameters: [{name: status, in: query, schema: {type: string, enum: [CREATED, CONFIRMED, PENDING_PAYMENT, PAYMENT_DECLINED, CANCELLED]}}]
+      responses: {"200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Order'}}}}}}
+    post:
+      summary: Create an order (reserves stock via gRPC, then pays via SOAP)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/CreateOrder'}}}}
+      responses:
+        "201": {description: Created, headers: {Location: {schema: {type: string}}}, content: {application/json: {schema: {$ref: '#/components/schemas/Order'}}}}
+        "400": {description: Validation}
+        "404": {description: Unknown product}
+        "409": {description: Insufficient stock}
+        "422": {description: Invalid payment (SOAP Fault)}
+        "503": {description: Inventory unavailable}
+  /api/v1/orders/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: integer, format: int64}}]
+    get: {summary: Get an order, responses: {"200": {description: OK}, "404": {description: Not found}}}
+    put:
+      summary: Update the customer name
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/UpdateOrder'}}}}
+      responses: {"200": {description: OK}, "400": {description: Validation}, "404": {description: Not found}}
+    delete: {summary: Cancel the order (releases stock), responses: {"204": {description: Cancelled}, "404": {description: Not found}, "409": {description: Already cancelled/declined}}}
+  /api/v1/products:
+    get:
+      summary: Catalog (gRPC server-streaming aggregated into JSON)
+      parameters: [{name: onlyInStock, in: query, schema: {type: boolean, default: false}}]
+      responses: {"200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Product'}}}}}, "503": {description: Inventory unavailable}}
+components:
+  schemas:
+    CreateOrder:
+      type: object
+      required: [customerName, productId, quantity, cardNumber]
+      properties:
+        customerName: {type: string}
+        productId: {type: integer, format: int64, minimum: 1}
+        quantity: {type: integer, minimum: 1, maximum: 100}
+        cardNumber: {type: string, pattern: '^\d{16}$', description: "Ending with 0000 => payment declined"}
+    UpdateOrder: {type: object, required: [customerName], properties: {customerName: {type: string}}}
+    Order:
+      type: object
+      properties:
+        id: {type: integer}
+        customerName: {type: string}
+        productId: {type: integer}
+        quantity: {type: integer}
+        totalAmount: {type: number}
+        status: {type: string}
+        paymentId: {type: string, nullable: true}
+        createdAt: {type: string, format: date-time}
+    Product: {type: object, properties: {id: {type: integer}, name: {type: string}, unitPrice: {type: number}, stock: {type: integer}}}

@@ -1,0 +1,18 @@
+server:
+  port: ${SERVER_PORT:8083}
+spring:
+  application:
+    name: payment-service
+  datasource:
+    url: ${PAYMENT_DB_URL:jdbc:h2:file:./data/payment}
+    username: ${PAYMENT_DB_USER:sa}
+    password: ${PAYMENT_DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
